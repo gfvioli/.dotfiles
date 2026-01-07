@@ -7,5 +7,4 @@
 --ignore=LICENSE
 --ignore=.viminfo
 --ignore=.git
---ignore=.wezterm.lua
 --ignore=.stowrc
