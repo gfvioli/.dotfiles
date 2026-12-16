@@ -1,0 +1,12 @@
+[tools]
+usage = { version = "latest", workflow = "publish-cli.yml" }
+helm = "latest"
+jq = "latest"
+kubectl = "latest"
+node = "lts"
+terraform = "latest"
+yq = "latest"
+"npm:neovim" = "latest"
+k9s = "latest"
+duckdb = "latest"
+gitleaks = "latest"

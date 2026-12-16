@@ -1,4 +1,6 @@
-This is a full guide to get a working version of Ubuntu (WSL) from scratch to fully setup while using standard linux commands. At the bottom I have the setup using Nix Home-Manager.
+This is a full guide to get a working version of Ubuntu (WSL) from scratch to fully setup while using standard linux commands. At the bottom I have the setup using Nix Home-Manager, which I don't really recommend and I have compeltely shelved the idea for the time being. 
+
+I have a `setup.sh` script that makes the whole experience of setting this up from complete scratch very painless, but if you want individual components this is the place to get the specific instructions you might be looking for.
 
 ## Installing essentials
 
@@ -23,6 +25,7 @@ sudo apt install \
     tk-dev \
     wget \
     xz-utils \
+    libclang-dev \
     zlib1g-dev
 ```
 
@@ -152,12 +155,60 @@ plugins=(... zsh-syntax-highlighting)
 
 Just add `web-search` to the list of oh-my-zsh plugins on `~/.zshrc`
 
+## Installing [Rust](https://www.rust-lang.org/)
+
+I recommend installing Rust not only because is an amaizing programming language but also because most of the following tools can be installed using cargo
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+### Installing [sccache](https://github.com/mozilla/sccache)
+
+The first thing to do after installing rust (and cargo) is to install [sccache](https://github.com/mozilla/sccache) to speed up the compiling of rust binaries.
+
+```bash
+cargo install sccache
+```
+
+Then you need to add the wrapper into your `~/.zshrc` file:
+
+```bash
+export RUSTC_WRAPPER='sccache'
+```
+
+You can verify sccache installed succesfully using:
+
+```bash
+sccache --show-stats
+```
+
+### Installing [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
+
+`cargo-binstall` is a great tool to install cargo binaries instead of compiling them from source, you can install it with:
+
+```bash
+cargo install cargo-binstall
+```
+
+Now to install all cargo tools in one go you can use the following command
+
+```bash
+cargo binstall zoxide uv fd-find ripgrep git-delta tlrc mprocs speedtest-rs zellij irust cargo-info rtx-cli bacon
+cargo binstall --locked bat yazi-fm yazi-cli nu wiki-tui
+```
+
 ## Installing Python using [uv](https://docs.astral.sh/uv/)
 
-uv is an extremly fast Python package and project manager, written in rust. Install it using;;
+uv is an extremly fast Python package and project manager, written in rust. Install it using
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+or you can install it via cargo
+```bash
+cargo binstall uv
 ```
 
 It's also needed to install python3-venv for a general environment, tools like ruff and pyright depend on this.
@@ -213,40 +264,6 @@ sudo make install
 cd build && cpack -G DEB && sudo dpkg -i nvim-linux64.deb
 ```
 
-## Installing [Rust](https://www.rust-lang.org/)
-
-I recommend installing Rust not only because is an amaizing programming language but also because most of the following tools can be installed using cargo
-
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
-
-### Installing [sccache](https://github.com/mozilla/sccache)
-
-The first thing to do after installing rust (and cargo) is to install [sccache](https://github.com/mozilla/sccache) to speed up the compiling of rust binaries.
-
-```bash
-cargo install sccache
-```
-
-Then you need to add the wrapper into your `~/.zshrc` file:
-
-```bash
-export RUSTC_WRAPPER='path/to/sccache'
-```
-
-You can verify sccache installed succesfully using:
-
-```bash
-sccache --show-stats
-```
-
-Now to install all cargo tools in one go you can use the following command
-
-```bash
-cargo install zoxide fd-find ripgrep git-delta eza tlrc mprocs speedtest-rs zellij irust cargo-info rtx-cli
-cargo install --locked bat yazi-fm yazi-cli nu wiki-tui
-```
 
 ## CLI tools
 
@@ -257,7 +274,7 @@ This tools are meant to make your terminal much more powerful
 This is a better way to navigate on the terminal. You can install it via the install script
 
 ```bash
-cargo install zoxide 
+cargo binstall zoxide
 ```
 
 ### [fzf](https://github.com/junegunn/fzf)
@@ -290,7 +307,7 @@ Alternatively, you can create your own theme using [the fzf theme generator](htt
 Is a simple, fast and user-friendly aternative to find.
 
 ```bash
-cargo install fd-find
+cargo binstall fd-find
 ```
 
 Once installed, you use this commands to use fzf
@@ -322,13 +339,13 @@ To install:
 2. Clone the repo
 
 ```bash
-git clone https://github.com/junegunn/fzf-git.sh.git
+git clone https://github.com/junegunn/fzf-git.sh.git ~/code/ext/fzf-git.sh
 ```
 
 3. Open `~/.zhsrc` and add
 
 ```bash
-source ~/fzf-git.sh/fzf-git.sh
+source ~/code/ext/fzf-git.sh/fzf-git.sh
 ```
 
 4. Save and in the terminal run `source ~/.zshrc`
@@ -351,7 +368,7 @@ This allows for Live Grep, needed for telescope.
 NOTE: this app is installed under the alias rg, to check it please use `which rg`.
 
 ```bash
-cargo install ripgrep
+cargo binstall ripgrep
 ```
 
 ### [bat](https://github.com/sharkdp/bat)
@@ -359,7 +376,7 @@ cargo install ripgrep
 Better cat, supporting syntax highlighting and git integration.
 
 ```bash
-cargo install bat --locked
+cargo binstall bat --locked
 ```
 
 To make tokyonight the default theme for bat use the following commands:
@@ -377,7 +394,7 @@ echo 'export BAT_THEME=tokyonight_night' >> ~/.zshrc
 You can install delta using cargo:
 
 ```bash
-cargo install git-delta
+cargo binstall git-delta
 ```
 
 Once done, add this to your `.gitconfig`
@@ -414,7 +431,17 @@ sudo apt install -y gpg
 2. Install eza via cargo:
 
 ```bash
-cargo install eza
+cargo binstall eza
+```
+
+or you can add it to the sources of apt for it to manage it
+
+```bash
+wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc | sudo gpg --dearmor -o /etc/apt/keyrings/gierens.gpg
+echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" | sudo tee /etc/apt/sources.list.d/gierens.list
+sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.list
+sudo apt update
+sudo apt install -y eza
 ```
 
 My defult eza command is achieved by adding the following command to `~/.zshrc`
@@ -452,7 +479,7 @@ _fzf_comprun() {
 This is a better version of man pages, you can install it using cargo
 
 ```bash
-cargo install tlrc
+cargo binstall tlrc
 ```
 
 ### [The Fuck](https://github.com/nvbn/thefuck)
@@ -460,7 +487,7 @@ cargo install tlrc
 This is an autocorrect engine for when you make a typo on a command line.
 
 ```bash
-pip install thefuck
+uv tool install thefuck
 echo 'eval $(thefuck --alias fk)' >> ~/.zshrc
 ```
 
@@ -537,7 +564,7 @@ After putting the installing tmux and tpm and putting the config in place, open 
 Open source super fast terminal file manager written in Rust.
 
 ```bash
-cargo install --locked yazi-fm yazi-cli
+cargo binstall --locked yazi-fm yazi-cli
 ```
 
 ### [mcpros](https://github.com/pvolok/mprocs)
@@ -545,7 +572,7 @@ cargo install --locked yazi-fm yazi-cli
 A multiplexer for long standing processes and commands.
 
 ```bash
-cargo install mcprocs
+cargo binstall mprocs
 ```
 
 ### [IRust](https://github.com/sigmaSd/IRust)
@@ -553,7 +580,7 @@ cargo install mcprocs
 A Rust REPL executable to test rust code, you can install using cargo:
 
 ```bash
-cargo install irust
+cargo binstall irust
 ```
 
 ### [speedtest-rs](https://github.com/nelsonjchen/speedtest-rs)
@@ -561,7 +588,7 @@ cargo install irust
 A speedtest CLI client in Rust.
 
 ```bash
-cargo install speedtest-rs
+cargo binstall speedtest-rs
 ```
 
 ### [Quarto](https://github.com/quarto-dev/quarto-cli)
@@ -584,7 +611,7 @@ There are someother tools that I'm considering switching to, this are listed bel
 A terminal multiplexer written in rust. At this moment I'm barely starting my transition to zellij, so is still a bit early for a fully fledged config
 
 ```bash
-cargo install zelijj
+cargo binstall zellij
 ```
 
 ## [Nushell](https://github.com/nushell/nushell)
@@ -592,7 +619,7 @@ cargo install zelijj
 A modern shell written in Rust for the 21st century.
 
 ```bash
-cargo install --locked nu
+cargo binstall --locked nu
 ```
 
 ## :warning: EXPERIMENTAL: Setup using Nix Home-Manager

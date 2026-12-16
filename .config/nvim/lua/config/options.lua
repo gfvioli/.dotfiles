@@ -43,7 +43,7 @@ vim.opt.signcolumn = "yes" -- show sign column such that text doesn't shift
 vim.opt.backspace = "indent,eol,start" -- allow backspace on indent, end of line or inset mode start position
 
 -- Uncomment the following line to user the system clipboard
-vim.opt.clipboard:append("unnamedplus") -- use system clipboard as default register
+vim.opt.clipboard = "unnamed,unnamedplus" -- use system clipboard as default register
 
 -- Concealer for Neorg & Obsidian
 vim.o.conceallevel = 2
@@ -51,19 +51,3 @@ vim.o.conceallevel = 2
 -- Split window behavior
 vim.opt.splitright = true -- split window to the right as default
 vim.opt.splitbelow = true -- split window bottom as default
-
--- Securing same clipboard as winodws just in case
-vim.g.clipboard = {
-  name = "myClipboard",
-  copy = {
-    ["+"] = "xclip -selection clipboard",
-    ["*"] = "xclip -selection primary",
-  },
-  paste = {
-    ["+"] = "xclip -selection clipboard -o",
-    ["*"] = "xclip -selection primary -o",
-  },
-}
-
--- setting up default browser
-vim.cmd("let g:mkdp_browser = 'msedge.exe'")

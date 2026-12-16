@@ -1,67 +1,107 @@
+-- Obsidian second brain, vault layout documented in "How This Vault Works.md"
+-- Uses the maintained community fork (epwalsh/obsidian.nvim is archived).
+local vault_path = vim.env.OBSIDIAN_VAULT_PATH or vim.fn.expand("~/obsidian_vault")
+
 return {
-  "epwalsh/obsidian.nvim",
-  version = "*", -- recommended, use latest release instead of latest commit
-  event = "VeryLazy",
+  "obsidian-nvim/obsidian.nvim",
+  version = "*", -- latest release
   ft = "markdown",
-  dependencies = {
-    "nvim-lua/plenary.nvim",
+  cmd = "Obsidian", -- allow `:Obsidian today` etc. from any buffer
+  -- <leader>z = "zettel" (<leader>o is taken by overseer/otter/toggleterm)
+  keys = {
+    { "<leader>z", "", desc = "+zettel (obsidian)" },
+    { "<leader>zn", "<cmd>Obsidian new<cr>", desc = "New note (inbox)" },
+    { "<leader>zo", "<cmd>Obsidian quick_switch<cr>", desc = "Open note" },
+    { "<leader>zs", "<cmd>Obsidian search<cr>", desc = "Search vault" },
+    { "<leader>zd", "<cmd>Obsidian today<cr>", desc = "Daily note (today)" },
+    { "<leader>zg", "<cmd>Obsidian tags<cr>", desc = "Tags" },
+    { "<leader>zh", "<cmd>Obsidian open Home<cr>", desc = "Open Home in Obsidian app" },
   },
-  config = function()
-    local obsidian = require("obsidian")
-    local vault_path = vim.loop.os_getenv("OBSIDIAN_VAULT_PATH")
+  ---@module 'obsidian'
+  ---@type obsidian.config
+  opts = {
+    legacy_commands = false, -- use `:Obsidian <subcommand>` (legacy :ObsidianX removed in 4.0)
 
-    if not vault_path then
-      vim.notify("OBSIDIAN_VAULT_PATH environment variable is not set", vim.log.levels.ERROR)
-      return
-    end
+    workspaces = {
+      { name = "Obsidian Vault", path = vault_path },
+    },
 
-    obsidian.setup({
-      workspaces = {
-        {
-          name = "Obsidian Vault",
-          path = vault_path,
-        },
-      },
+    -- New notes go to the inbox; process them weekly into 01-zettelkasten
+    notes_subdir = "00-inbox",
+    new_notes_location = "notes_subdir",
 
-      completions = {
-        nvimp_cmp = true,
-        min_chars = 2,
-        -- * 'current_dir' - put new notes in same directory as the current buffer.
-        -- * 'notes_subdir' - put new notes in the default notes subdirectory.
-        new_notes_location = "current_dir",
-        -- 1. Whether to add the note ID during competion.
-        -- E.g. "[[Foo" completes to "[[foo|Foo]]" assuming "foo" is the ID of the note.
-        prepend_note_id = true,
-      },
+    -- Filename = note title (e.g. "Kubernetes Service.md") so [[links]] stay readable.
+    -- Falls back to a timestamp ID when no title is given.
+    note_id_func = function(title)
+      if title ~= nil and vim.trim(title) ~= "" then
+        local clean = title:gsub('[\\/:*?"<>|#^%[%]]', "")
+        return vim.trim(clean)
+      end
+      return require("obsidian.builtin").zettel_id()
+    end,
 
-      vim.keymap.set("n", "<leader>of", function()
-        return obsidian.util.gf_passthrough()
-      end, { noremap = false, expr = true, buffer = true, desc = "[O]bisidan [F]ollow" }),
+    note = {
+      template = "Zettel.md", -- relative to templates.folder
+    },
 
-      vim.keymap.set("n", "<leader>od", function()
-        return obsidian.util.toggle_checkbox()
-      end, { buffer = true, desc = "[O]bsidian [D]one" }),
+    link = {
+      style = "wiki",
+      format = "shortest",
+    },
 
-      note_fontmatter_func = function(note)
-        -- This is equivalent to the default frontmatter
-        local out = { id = note.id, aliases = note.aliases, tags = note.tags, area = "", project = "" }
+    completion = {
+      min_chars = 2, -- served via the in-process LSP, so blink.cmp picks it up automatically
+    },
 
-        -- `note.metada` contains any manually added field in the frontmatter
-        -- So here we just make sure those fields are kept in the frontmatter
-        if note.metada ~= nil and not vim.tbl_isempty(note.metada) then
-          for k, v in pairs(note.metadata) do
-            out[k] = v
-          end
+    -- Keep custom properties and make sure area/project always exist
+    frontmatter = {
+      -- Don't manage frontmatter for agent skills (SKILL.md must follow the Agent Skills spec)
+      -- (receives the vault-relative path, e.g. "skills/second-brain-notes/SKILL.md")
+      enabled = function(fname)
+        return not (fname and tostring(fname):match("^skills/"))
+      end,
+      func = function(note)
+        local out = require("obsidian.builtin").frontmatter(note)
+        if out.area == nil then
+          out.area = ""
+        end
+        if out.project == nil then
+          out.project = ""
         end
         return out
       end,
+      sort = { "id", "aliases", "tags", "type", "status", "area", "project", "created" },
+    },
 
-      templates = {
-        subdir = "my notes/Templates/",
-        date_format = "%Y-%m-%d-%a",
-        time_format = "%H:%M",
-        tags = "",
-      },
-    })
-  end,
+    templates = {
+      folder = "templates",
+      date_format = "YYYY-MM-DD",
+      time_format = "HH:mm",
+    },
+
+    daily_notes = {
+      folder = "04-daily",
+      date_format = "YYYY-MM-DD",
+      template = "Daily.md",
+      default_tags = { "daily" },
+      workdays_only = false,
+    },
+
+    attachments = {
+      folder = "attachments",
+    },
+
+    callbacks = {
+      -- buffer-local keymaps, set for every note buffer
+      enter_note = function(_)
+        vim.keymap.set("n", "<leader>of", "<cmd>Obsidian follow_link<cr>", { buffer = true, desc = "[O]bsidian [F]ollow link" })
+        vim.keymap.set("n", "<leader>od", "<cmd>Obsidian toggle_checkbox<cr>", { buffer = true, desc = "[O]bsidian [D]one (toggle checkbox)" })
+        vim.keymap.set("n", "<leader>zb", "<cmd>Obsidian backlinks<cr>", { buffer = true, desc = "Backlinks" })
+        vim.keymap.set("n", "<leader>zl", "<cmd>Obsidian links<cr>", { buffer = true, desc = "Outgoing links" })
+        vim.keymap.set("n", "<leader>zt", "<cmd>Obsidian template<cr>", { buffer = true, desc = "Insert template" })
+        vim.keymap.set("n", "<leader>zr", "<cmd>Obsidian rename<cr>", { buffer = true, desc = "Rename note (updates links)" })
+        vim.keymap.set("v", "<leader>zx", ":Obsidian extract_note<cr>", { buffer = true, desc = "Extract selection to note" })
+      end,
+    },
+  },
 }

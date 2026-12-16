@@ -1,9 +1,20 @@
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+
+# Completions setup
+fpath=(~/.local/share/zsh/site-functions $fpath)
+fpath=(~/.zsh/completions $fpath)
+# Keep completion dumps out of $HOME (also picked up by oh-my-zsh)
+export ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${HOST}-${ZSH_VERSION}"
+mkdir -p "${ZSH_COMPDUMP:h}"
+autoload -Uz compinit
+compinit -d "$ZSH_COMPDUMP"
+
+# GVIO: instant prompt disabled to get transient prompt
 # Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+# # confirmations, etc.) must go above this block; everything else may go below.
+# if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+#   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+# fi
 
 # Making nvim my default editor
 export EDITOR="nvim"
@@ -118,6 +129,9 @@ source $ZSH/oh-my-zsh.sh
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 eval "$(fzf --zsh)"
 
+# adding fzf completiosn
+source ~/.fzf/shell/completion.zsh
+
 # -- Use fd instead of fzf --
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
@@ -144,8 +158,10 @@ _fzf_compgen_dir() {
   fd --type=d --hidden --exclude .git . "$1"
 }
 
-# Adding fzf-git
-source ~/fzf-git.sh/fzf-git.sh
+# Adding fzf-git (moved to end of .zshrc)
+bindkey -r '^G'
+KETYIMEOUT=300
+source ~/code/ext/fzf-git.sh/fzf-git.sh
 
 # setting BAT theme (better cat)
 export BAT_THEME=tokyonight_night
@@ -191,10 +207,8 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-# To customize prompt, run `p10k configure` or edit ~/dotfiles/.p10k.zsh.
-[[ ! -f ~/dotfiles/.p10k.zsh ]] || source ~/dotfiles/.p10k.zsh
 
-source ~/.profile
+[[ -f ~/.profile ]] && source ~/.profile
 
 export PATH="$PATH:/usr/local/bin/yazi"
 
@@ -213,6 +227,9 @@ fpath+=~/.zfunc
 alias jira=jira-terminal
 
 export PATH=$PATH:/usr/local/go/bin
+
+## activate mise (must come before anything that calls mise-managed tools)
+eval "$(mise activate zsh)"
 
 ## New hacks configs
 
@@ -233,7 +250,7 @@ chpwd() {
 }
 
 ## Suffix aliases
-alias -s yaml="bat -l ymal"
+alias -s yaml="bat -l yaml"
 alias -s json="jless"
 alias -s md="bat"
 alias -s mov="open"
@@ -246,7 +263,7 @@ alias -s rs="$EDITOR"
 # Global aliases
 alias -g NE='2>/dev/null' # Forward stderr to /dev/null
 alias -g DN='> /dev/null' # Forward stdout to /dev/null
-alias -g NUL='> /dev/null 2>1' # Forward both stdout and stderr to /dev/null
+alias -g NUL='> /dev/null 2>&1' # Forward both stdout and stderr to /dev/null
 alias -g JQ='| jq' # Piping output to jq
 alias -g L='| less'
 
@@ -285,6 +302,9 @@ alias gwa="git worktree add"
 alias gwr="git worktree remove"
 alias gadd="git add"
 
+## Obsidian vault: commit + pull --rebase + push (main-only), see ~/obsidian_vault/How This Vault Works.md
+alias vsync="$HOME/obsidian_vault/skills/second-brain-notes/scripts/sync.sh"
+
 ## Dirs
 alias ..="cd .."
 alias ...="cd ../.."
@@ -309,6 +329,25 @@ alias kcns='kubectl config set-context --current --namespace'
 setopt prompt_subst
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 autoload bashcompinit && bashcompinit
-autoload -Uz compinit
-compinit
 source <(kubectl completion zsh)
+export TERMINAL=wezterm
+
+# >>> juliaup initialize >>>
+
+# !! Contents within this block are managed by juliaup !!
+
+path=('/home/gfvioli/.juliaup/bin' $path)
+export PATH
+
+# <<< juliaup initialize <<<
+
+# Adding PERL5LIB
+export PERL5LIB="$HOME/.local/lib/perl5:$HOME/.local/lib/perl5/5.38.2:$PERL5LIB"
+
+# Zsh vim keybinding
+# bindkey -v
+
+## jj autocompletions
+source <(COMPLETE=zsh jj)
+
+source <(rg --generate complete-zsh)

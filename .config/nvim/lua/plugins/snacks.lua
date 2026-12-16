@@ -49,7 +49,7 @@ return {
         {
           pane = 2,
           section = "terminal",
-          cmd = "colorscript -e square",
+          cmd = "/usr/bin/colorscript -e square",
           height = 5,
           padding = 1,
         },
