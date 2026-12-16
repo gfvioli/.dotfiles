@@ -25,6 +25,7 @@ gitui = "latest"
 jj = "latest"
 yazi = "latest" # includes `ya`
 nushell = "latest"
+carapace = "latest" # completions for nushell (env.nu)
 xh = "latest"
 jq = "latest"
 yq = "latest"

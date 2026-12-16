@@ -18,6 +18,7 @@
 # them for future reference.
 $env.EDITOR = "nvim"
 $env.config.buffer_editor = "nvim"
+mkdir ~/.cache/starship ~/.cache/carapace
 zoxide init --cmd cd nushell | save -f ~/.zoxide.nu
 starship init nu | save -f ~/.cache/starship/init.nu
 carapace _carapace nushell | save --force ~/.cache/carapace/init.nu
