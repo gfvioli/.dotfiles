@@ -60,7 +60,7 @@ sudo apt-get install -y \
     build-essential make cmake pkg-config unzip xz-utils \
     libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libncurses-dev \
     libffi-dev liblzma-dev libxml2-dev libxmlsec1-dev tk-dev llvm libclang-dev \
-    libasound2-dev \
+    libasound2-dev libpulse-dev libdbus-1-dev \
     git stow zsh python3-venv pass btop wl-clipboard \
     docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin podman \
     doppler
@@ -121,6 +121,11 @@ set -u
 # cargo-binstall first, so the `cargo:` tools download binaries instead of compiling
 mise install -y cargo-binstall
 mise install -y || echo "WARNING: some mise tools failed, re-run 'mise install' to see which"
+# reload PATH: the mise shims dir did not exist the first time ~/.profile ran
+set +u
+# shellcheck source=/dev/null
+. ~/.profile
+set -u
 
 # ---------------------------------------------------------------------------
 step "tmux plugins, fzf-git, bat theme cache"
