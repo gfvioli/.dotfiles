@@ -51,3 +51,11 @@ vim.o.conceallevel = 2
 -- Split window behavior
 vim.opt.splitright = true -- split window to the right as default
 vim.opt.splitbelow = true -- split window bottom as default
+
+-- Node provider: the "neovim" npm package is installed by mise (npm:neovim = "latest"),
+-- not in npm's global root where nvim looks for it, so point nvim at it directly.
+local mise_data = vim.env.MISE_DATA_DIR or ((vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")) .. "/mise")
+local node_host = mise_data .. "/installs/npm-neovim/latest/node_modules/neovim/bin/cli.js"
+if vim.uv.fs_stat(node_host) then
+  vim.g.node_host_prog = node_host
+end
