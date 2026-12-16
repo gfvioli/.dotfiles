@@ -1,18 +1,19 @@
-.config/gh
-lazy-lock.json
+# Ignore rules for THIS repo only. Global git ignores live in git/.config/git/ignore.
+#
+# Some packages are stowed as whole-directory symlinks (e.g. ~/.config/nushell ->
+# nushell/.config/nushell), so anything those tools write at runtime lands in
+# here. Keep that state out of git:
+
+# nushell: history and plugin registry
+nushell/.config/nushell/history.*
+nushell/.config/nushell/plugin.msgpackz
+
+# lazygit runtime state
+lazygit/.config/lazygit/state.yml
+
+# generic backups / logs / python bytecode
+*.bak
+*.bak.*
+*.log
 *.pyc
-btop.log
-.config/obsidian
-.config/neofetch
-.profile
-.config/btop/btop.conf
-.config/btop/btop.log
-.config/go
-.cargo
-!.cargo/config.toml
-.config/nushell/history.txt
-.config/mlflow/telemetry.json
-.config/nushell/history.sqlite3
-.config/nushell/history.txt.bak
-.config/pgcli/config
-.config/pgcli/log
+__pycache__/

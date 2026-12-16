@@ -1,0 +1,3 @@
+# Global gitignore (applies to every repo). Repo-specific rules belong in each repo's .gitignore.
+*.pyc
+__pycache__/

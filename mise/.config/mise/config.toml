@@ -1,0 +1,70 @@
+# Global tool list. `mise install` installs everything, `mise up` upgrades.
+# Most entries are prebuilt release binaries (aqua backend: checksummed downloads).
+# `cargo:` entries are crates without prebuilt releases in the mise registry; mise
+# uses cargo-binstall for those when available, so keep cargo-binstall installed.
+
+[tools]
+# --- editor & terminal ---
+"aqua:neovim/neovim" = "latest" # official release binaries, same as the `stable` tag
+tree-sitter = "latest"          # CLI used by nvim-treesitter
+tmux = "latest"
+zellij = "latest"
+starship = "latest"
+
+# --- shell essentials ---
+fzf = "latest"
+zoxide = "latest"
+eza = "latest"
+bat = "latest"
+fd = "latest"
+ripgrep = "latest"
+ripgrep-all = "latest"
+delta = "latest"
+lazygit = "latest"
+gitui = "latest"
+jj = "latest"
+yazi = "latest" # includes `ya`
+nushell = "latest"
+xh = "latest"
+jq = "latest"
+yq = "latest"
+tlrc = "latest" # tldr client
+usage = { version = "latest", workflow = "publish-cli.yml" }
+
+# --- dev utilities ---
+just = "latest"
+mask = "latest"
+hyperfine = "latest"
+tokei = "latest"
+dua = "latest"
+dust = "latest"
+"cargo:mprocs" = "latest" # NOT the `mprocs` shortname: that now installs upstream's successor `dekit` (different CLI)
+gitleaks = "latest"
+duckdb = "latest"
+
+# --- rust tooling (rust itself is managed by rustup) ---
+cargo-binstall = "latest"
+sccache = "latest"
+"cargo:bacon" = "latest"
+"cargo:irust" = "latest"
+"cargo:kondo" = "latest"
+"cargo:cargo-info" = "latest"
+# unmaintained crate; its bundled oniguruma needs pre-C23 C to build with GCC 15
+"cargo:rusty-man" = { version = "latest", install_env = { CFLAGS = "-std=gnu17" } }
+
+# --- misc TUIs / apps ---
+"cargo:presenterm" = "latest"
+"cargo:wiki-tui" = "latest"
+"cargo:ncspot" = "latest"
+"cargo:speedtest-rs" = "latest"
+"github:jhspetersson/fselect" = "latest" # prebuilt; the crate needs a newer rustc
+
+# --- kubernetes / infra ---
+kubectl = "latest"
+helm = "latest"
+k9s = "latest"
+terraform = "latest"
+
+# --- languages / runtimes ---
+node = "lts"
+"npm:neovim" = "latest" # node provider for nvim
