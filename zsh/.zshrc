@@ -177,7 +177,6 @@ bindkey -s '^Xgca' 'git commit -am ""\C-b'
 # ---------------------------------------------------------------------------
 ## Suffix aliases
 alias -s yaml="bat -l yaml"
-alias -s json="jless"
 alias -s md="bat"
 alias -s mov="open"
 alias -s png="open"
@@ -225,6 +224,3 @@ alias kgpo="kubectl get pod"
 alias kgd="kubectl get deployments"
 alias ke="kubectl exec -it"
 alias kcns='kubectl config set-context --current --namespace'
-
-## Misc
-alias jira=jira-terminal
