@@ -135,8 +135,18 @@ step "fzf-git, bat theme cache, neovim plugins"
 # ---------------------------------------------------------------------------
 clone https://github.com/junegunn/fzf-git.sh.git ~/code/ext/fzf-git.sh
 bat cache --build
-# install nvim plugins at the versions in lazy-lock.json
-nvim --headless "+Lazy! restore" +qa || echo "WARNING: nvim plugin install failed, open nvim and run :Lazy restore"
+# Install nvim plugins at the versions in lazy-lock.json. On a first run lazy.nvim
+# installs in rounds and rewrites the lockfile in between, dropping the pins of plugins
+# it hasn't discovered yet (LazyVim extras), which then get installed at HEAD. So: let
+# it install, put the committed lockfile back, and restore every plugin to it.
+# (Only if the lockfile had no uncommitted changes, to never discard yours.)
+lazylock=nvim/.config/nvim/lazy-lock.json
+lock_was_clean=$(git -C "$DOTFILES" diff --quiet -- "$lazylock" && echo yes || echo no)
+nvim --headless +qa || true
+if [ "$lock_was_clean" = yes ]; then
+    git -C "$DOTFILES" checkout -- "$lazylock"
+fi
+nvim --headless "+Lazy! restore" +qa || echo "WARNING: nvim plugin restore failed, open nvim and run :Lazy restore"
 
 echo
 echo "Done! Log out and back in (or run 'exec zsh') to start using zsh."
