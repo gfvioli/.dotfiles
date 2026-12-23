@@ -44,6 +44,10 @@ _cache_completion $ZSH_CACHE_DIR_GVIO/jj-completion.zsh jj env COMPLETE=zsh jj
 
 fpath=($_zcomp ~/.zsh/completions ~/.local/share/zsh/site-functions $fpath)
 
+# LS_COLORS in tokyonight night (used by eza, fd, completion menus). Set before
+# oh-my-zsh, which only falls back to dircolors when LS_COLORS is empty.
+(( $+commands[vivid] )) && export LS_COLORS="$(vivid generate tokyonight-night)"
+
 # ---------------------------------------------------------------------------
 # oh-my-zsh (runs compinit; dump kept in ~/.cache/zsh)
 # ---------------------------------------------------------------------------
@@ -72,15 +76,12 @@ export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
 
-# --- fzf theme ---
-fg="#CBE0F0"
-bg="#011628"
-bg_highlight="#143652"
-purple="#B388FF"
-blue="#06BCE4"
-cyan="#2CF9ED"
-
-export FZF_DEFAULT_OPTS="--color=fg:${fg},bg:${bg},hl:${purple},fg+:${fg},bg+:${bg_highlight},hl+:${purple},info:${blue},prompt:${cyan},pointer:${cyan},marker:${cyan},spinner:${cyan},header:${cyan}"
+# --- fzf theme: tokyonight night (colours from folke/tokyonight.nvim extras/fzf) ---
+export FZF_DEFAULT_OPTS="--highlight-line \
+  --color=bg+:#283457,bg:#16161e,border:#27a1b9,fg:#c0caf5,gutter:#16161e \
+  --color=header:#ff9e64,hl+:#2ac3de,hl:#2ac3de,info:#545c7e,marker:#ff007c \
+  --color=pointer:#ff007c,prompt:#2ac3de,query:#c0caf5:regular,scrollbar:#27a1b9 \
+  --color=separator:#ff9e64,spinner:#ff007c"
 
 # Use fd for listing path candidates.
 # - The first argument to the function ($1) is the base path to start traversal

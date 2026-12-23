@@ -121,3 +121,5 @@ fi
 # ---------------------------------------------------------------------------
 command -v mise >/dev/null && eval "$(mise activate bash)"
 command -v fzf >/dev/null && eval "$(fzf --bash)"
+# LS_COLORS in tokyonight night (overrides the dircolors default set above)
+command -v vivid >/dev/null && LS_COLORS="$(vivid generate tokyonight-night)" && export LS_COLORS

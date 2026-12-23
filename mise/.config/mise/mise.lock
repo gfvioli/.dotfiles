@@ -418,6 +418,17 @@ url = "https://github.com/jdx/usage/releases/download/v7.1.5/usage-x86_64-unknow
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 repository_ids = { repository = "677629099" }
 
+[[tools.vivid]]
+version = "0.11.1"
+backend = "aqua:sharkdp/vivid"
+specifiers = ["latest"]
+
+[tools.vivid."platforms.linux-x64"]
+checksum = "sha256:7060e45ba1fc5b25d521704e65d2e5d92c1b219c06b7183ec120a87e1fc376d7"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/vivid/releases/download/v0.11.1/vivid-v0.11.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/vivid/releases/assets/392655762"
+
 [[tools.xh]]
 version = "0.26.3"
 backend = "aqua:ducaale/xh"

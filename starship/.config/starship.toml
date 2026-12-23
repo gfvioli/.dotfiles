@@ -1,7 +1,7 @@
 add_newline = false
 # A minimal left prompt
 format = """$directory$character"""
-palette = "catppuccin_mocha"
+palette = "tokyonight_night"
 # move the rest of the prompt to the right
 right_format = """$all"""
 command_timeout = 1000
@@ -9,9 +9,6 @@ command_timeout = 1000
 [character]
 vicmd_symbol = "[N] >>>"
 success_symbol = '[➜](bold green)'
-
-[directory.substitutions]
-'~/tests/starship-custom' = 'work-project'
 
 [git_branch]
 format =  '[$symbol$branch(:$remote_branch)]($style) '
@@ -36,30 +33,23 @@ contexts = [
 [docker_context]
 disabled = true
 
-[palettes.catppuccin_mocha]
-rosewater = "#f5e0dc"
-flamingo = "#f2cdcd"
-pink = "#f5c2e7"
-mauve = "#cba6f7"
-red = "#f38ba8"
-maroon = "#eba0ac"
-peach = "#fab387"
-yellow = "#f9e2af"
-green = "#a6e3a1"
-teal = "#94e2d5"
-sky = "#89dceb"
-sapphire = "#74c7ec"
-blue = "#89b4fa"
-lavender = "#b4befe"
-text = "#cdd6f4"
-subtext1 = "#bac2de"
-subtext0 = "#a6adc8"
-overlay2 = "#9399b2"
-overlay1 = "#7f849c"
-overlay0 = "#6c7086"
-surface2 = "#585b70"
-surface1 = "#45475a"
-surface0 = "#313244"
-base = "#1e1e2e"
-mantle = "#181825"
-crust = "#11111b"
+# tokyonight night (folke/tokyonight.nvim). Overrides the standard colour names
+# used in styles above ("bold green", "bold blue", ...).
+[palettes.tokyonight_night]
+black = "#15161e"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+purple = "#bb9af7"
+cyan = "#7dcfff"
+white = "#a9b1d6"
+bright-black = "#414868"
+bright-red = "#ff899d"
+bright-green = "#9fe044"
+bright-yellow = "#faba4a"
+bright-blue = "#8db0ff"
+bright-purple = "#c7a9ff"
+bright-cyan = "#a4daff"
+bright-white = "#c0caf5"
+orange = "#ff9e64"

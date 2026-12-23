@@ -253,6 +253,19 @@ load_plugins {
 // Default: normal
 // 
 default_mode "locked"
+
+// tokyonight night (themes/tokyonight_night.kdl, from folke/tokyonight.nvim extras/zellij)
+theme "tokyonight_night"
+
+// Session resurrection (replaces tmux-resurrect/continuum): sessions are serialized by
+// default; also keep what was on screen in each pane, like @resurrect-capture-pane-contents.
+serialize_pane_viewport true
+
+// Edit/search the scrollback (Ctrl g, s, e) in nvim
+scrollback_editor "nvim"
+
+// Copy selections to the Wayland clipboard (instead of relying on OSC52)
+copy_command "wl-copy"
  
 // Choose the path to the default shell that zellij will use for opening new panes
 // Default: $SHELL

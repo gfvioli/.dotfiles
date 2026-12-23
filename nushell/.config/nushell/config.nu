@@ -25,3 +25,7 @@ $env.config = {
 source ~/.zoxide.nu
 use ~/.cache/starship/init.nu
 source ~/.cache/carapace/init.nu
+
+# tokyonight night colours (nushell/nu_scripts themes/nu-themes/tokyo-night.nu)
+use ~/.config/nushell/tokyo-night.nu
+$env.config.color_config = (tokyo-night)

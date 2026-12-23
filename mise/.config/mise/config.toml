@@ -18,6 +18,7 @@ starship = "latest"
 fzf = "latest"
 zoxide = "latest"
 eza = "latest"
+vivid = "latest" # LS_COLORS generator (tokyonight-night)
 bat = "latest"
 fd = "latest"
 ripgrep = "latest"

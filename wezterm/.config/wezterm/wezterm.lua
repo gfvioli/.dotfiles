@@ -36,6 +36,6 @@ config.keys = {
 	{ key = "9", mods = "ALT", action = wezterm.action.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" }) },
 }
 
-config.color_scheme = "TokyoNight"
+config.color_scheme = "tokyonight_night"
 
 return config
