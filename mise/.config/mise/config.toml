@@ -7,7 +7,6 @@
 # --- editor & terminal ---
 "aqua:neovim/neovim" = "latest" # official release binaries, same as the `stable` tag
 tree-sitter = "latest"          # CLI used by nvim-treesitter
-tmux = "latest"
 zellij = "latest"
 starship = "latest"
 

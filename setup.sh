@@ -129,10 +129,8 @@ set +u
 set -u
 
 # ---------------------------------------------------------------------------
-step "tmux plugins, fzf-git, bat theme cache"
+step "fzf-git, bat theme cache"
 # ---------------------------------------------------------------------------
-clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm --depth=1
-~/.tmux/plugins/tpm/bin/install_plugins || echo "WARNING: run prefix + I inside tmux to install plugins"
 clone https://github.com/junegunn/fzf-git.sh.git ~/code/ext/fzf-git.sh
 bat cache --build
 

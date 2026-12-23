@@ -1,7 +1,6 @@
 local HOME = os.getenv("HOME")
 return {
   { "akinsho/bufferline.nvim", enabled = false },
-  { "christoomey/vim-tmux-navigator", event = { "BufReadPre", "BufNewFile" } },
   { "preservim/vim-pencil", event = { "BufReadPre", "BufNewFile" } },
   { "tpope/vim-sleuth", event = { "BufReadPre", "BufNewFile" } }, -- Adjusting shiftdwith and expandtab heuristically
   {

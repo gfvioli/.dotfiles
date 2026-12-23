@@ -20,7 +20,7 @@ config.font = wezterm.font("MesloLGS Nerd Font Mono")
 config.font_size = 12
 
 -- General UI configs
-config.enable_tab_bar = false -- Prefer multiplexing in TMUX anyway
+config.enable_tab_bar = false -- Prefer multiplexing in zellij anyway
 -- remove top bar for extra real estate, but I can still resize the window
 config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
 config.window_close_confirmation = "NeverPrompt"
