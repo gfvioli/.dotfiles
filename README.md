@@ -1,6 +1,6 @@
 # dotfiles (Ubuntu)
 
-My Ubuntu setup: zsh + oh-my-zsh + powerlevel10k, tmux, LazyVim, and a pile of
+My Ubuntu setup: zsh + oh-my-zsh + powerlevel10k, zellij, LazyVim, and a pile of
 CLI tools managed by [mise](https://mise.jdx.dev). Configs are symlinked into
 `$HOME` with [GNU Stow](https://www.gnu.org/software/stow/).
 
@@ -22,7 +22,9 @@ git clone https://github.com/gfvioli/.dotfiles.git ~/.dotfiles
    and makes zsh the login shell;
 4. installs rustup and uv, then mise and **every tool in
    `mise/.config/mise/config.toml`**;
-5. installs the tmux plugins (TPM), fzf-git and builds bat's theme cache.
+5. installs fzf-git, builds bat's theme cache and installs the nvim plugins at
+   the commits pinned in `lazy-lock.json`;
+6. enables the repo's gitleaks pre-commit hook.
 
 With `-e`/`-f` it writes the git identity to `~/.gitconfig.local` (not tracked).
 
@@ -40,29 +42,55 @@ appear under `$HOME`:
 ├── zsh/       .zshenv .zshrc .p10k.zsh
 ├── bash/      .bashrc .bash_logout
 ├── git/       .config/git/{config,ignore}
-├── tmux/      .config/tmux/tmux.conf
-├── mise/      .config/mise/config.toml  the tool list
+├── mise/      .config/mise/{config.toml,mise.lock}  tool list + pinned versions
 ├── nvim/      .config/nvim/             LazyVim
 ├── wezterm/   .config/wezterm/wezterm.lua
 ├── starship/  .config/starship.toml     (not active yet, p10k is)
-├── bat/ irust/ lazygit/ nushell/ wiki-tui/ yazi/ zellij/
-├── setup.sh  README.md  LICENSE         not packages, never linked
-└── .stowrc                              --dir=~/.dotfiles --target=~
+├── zellij/    .config/zellij/{config.kdl,themes/}
+├── bat/ eza/ gitui/ irust/ lazygit/ nushell/ wiki-tui/ yazi/
+│
+├── justfile  setup.sh  README.md  LICENSE   not packages, never linked
+├── .ci/       doctor.sh, test-setup.sh
+├── .githooks/ pre-commit (gitleaks)
+├── .github/   CI workflow
+└── .stowrc    --dir=~/.dotfiles --target=~
 ```
 
-### Stow cheatsheet
+`stow */` treats **every visible directory** as a package, so anything that is not
+a package lives in a hidden directory (`.ci/`, `.githooks/`, `.github/`).
+
+## Everyday commands: `dot`
+
+`dot` (an alias for `just` on `~/.dotfiles/justfile`) works from any directory:
+
+```bash
+dot                    # list recipes
+dot link               # stow every package
+dot relink             # re-link everything (after adding/removing files in a package)
+dot unlink nushell     # unlink one package
+dot adopt foo ~/.config/foo   # move an existing config into a new package and link it
+dot update             # git pull, relink, mise upgrade, uv tools, nvim plugins, yazi plugins
+dot doctor             # read-only health check: links, tools, shells, git, nvim
+dot check              # shellcheck + syntax + gitleaks over the whole history
+dot test-setup         # run setup.sh on a fresh Ubuntu container (podman), like CI
+```
+
+After `dot update`, review and commit what changed (`mise.lock`, `lazy-lock.json`,
+yazi's `package.toml`).
+
+### Raw stow
 
 Run from `~/.dotfiles` (that's where `.stowrc` is picked up):
 
 ```bash
 stow */                # link everything
 stow -R nvim           # re-link one package (after adding/removing files in it)
-stow -D tmux           # unlink one package
+stow -D nvim           # unlink one package
 stow -n -v zsh         # dry run: show what would happen
 stow --adopt zsh       # a real file is in the way: pull it into the repo, then `git diff`
 ```
 
-Adding a new tool's config, e.g. `~/.config/foo/config.toml`:
+Adding a new tool's config by hand (what `dot adopt foo ~/.config/foo` does):
 
 ```bash
 mkdir -p ~/.dotfiles/foo/.config
@@ -81,10 +109,10 @@ cd ~/.dotfiles && stow foo
 |---|---|
 | Environment variables, `PATH` | `shell/.profile` (bash reads it at login, zsh via `.zshenv`) |
 | zsh interactive config, aliases, keybindings | `zsh/.zshrc` |
-| CLI tools and versions | `mise/.config/mise/config.toml` |
+| CLI tools | `mise/.config/mise/config.toml` |
+| Exact tool versions | `mise/.config/mise/mise.lock` (+ `locks/` for npm deps) |
 | Global git ignores | `git/.config/git/ignore` |
 | Machine-specific git settings (work email, ...) | `~/.gitconfig.local` (not tracked) |
-| tmux plugins | `~/.tmux/plugins` (installed by TPM, not tracked) |
 | zsh completion cache | `~/.cache/zsh/` (safe to delete) |
 
 Installers like uv or rustup like to append lines to `.profile`/`.zshrc`; since
@@ -92,15 +120,22 @@ those are symlinks into this repo, check `git diff` after installing something.
 
 ## Tools (mise)
 
-Everything that isn't a system library comes from mise: neovim, tmux, fzf,
-ripgrep, bat, eza, lazygit, yazi, zellij, kubectl, terraform, node, ...
+Everything that isn't a system library comes from mise: neovim, zellij, fzf,
+ripgrep, bat, eza, lazygit, yazi, kubectl, terraform, node, ...
+
+Versions are **pinned** in `mise.lock`: every machine installs exactly what's in
+there, even though the config says `"latest"`. Upgrading is a deliberate step:
 
 ```bash
 mise ls                 # what's installed
-mise up                 # upgrade everything ("latest" entries)
-mise use -g foo         # add a tool (writes to mise/.config/mise/config.toml)
-mise install            # install whatever is missing from the config
+mise up --dry-run       # what would be upgraded
+mise up                 # upgrade "latest" entries and rewrite mise.lock -> commit it
+mise use -g foo         # add a tool (writes config.toml and mise.lock)
+mise install            # install whatever is missing (at the locked versions)
 ```
+
+> `mise up` applies the global config from any directory, so it always upgrades
+> these tools, even when run inside some other project.
 
 - Most tools are prebuilt release binaries (aqua backend, checksummed).
   `cargo:` entries are crates with no prebuilt release; mise tries
@@ -115,6 +150,27 @@ mise install            # install whatever is missing from the config
 - **fselect** comes from its GitHub release binaries (the crate needs a newer rustc).
 - Not in mise: **rust** (rustup), **uv** (official installer, `uv self update`),
   **julia** (juliaup), **go** (`/usr/local/go`).
+
+## Secrets and CI
+
+- **pre-commit hook** (`.githooks/pre-commit`): gitleaks scans the staged changes
+  and blocks the commit if it finds a token/key/password. Enabled per clone with
+  `dot hooks` (setup.sh does it). False positive: add the fingerprint to
+  `.gitleaksignore`, or bypass once with `git commit --no-verify`.
+- **CI** (`.github/workflows/ci.yml`, `ubuntu` branch only): `just check`
+  (shellcheck, shell syntax, gitleaks over the full history), and `setup.sh`
+  run twice on a fresh Ubuntu 26.04 container followed by `.ci/doctor.sh`. The
+  repo must still be clean afterwards, which catches installers writing into
+  stowed files. Run the same thing locally with `dot test-setup`.
+
+## Theme: Tokyo Night (night)
+
+Everything uses the *night* variant, with colours from
+[folke/tokyonight.nvim](https://github.com/folke/tokyonight.nvim/tree/main/extras)'s extras:
+wezterm (`tokyonight_night`), nvim, bat + delta, fzf, lazygit, gitui, eza, yazi,
+zellij, nushell, btop (its builtin `tokyo-night`), and `LS_COLORS` via
+`vivid generate tokyonight-night`. The starship palette is ready for when the
+prompt switches; p10k keeps its own colours.
 
 ## zsh
 
@@ -152,8 +208,7 @@ prompt. To switch: set `ZSH_THEME=""`, drop the `.p10k.zsh` source line and add
 ### Handy bits in `.zshrc`
 
 - fzf: `Ctrl-T` files, `Alt-C` dirs, `Ctrl-R` history, `**<Tab>` completion,
-  with eza/bat previews and fd as the finder. Own colour theme (made with the
-  [fzf theme generator](https://vitormv.github.io/fzf-themes/)).
+  with eza/bat previews and fd as the finder.
 - [fzf-git](https://github.com/junegunn/fzf-git.sh): `Ctrl-G Ctrl-F/B/T/H/R/...`
 - `cd` is zoxide; `ls` is eza.
 - `Ctrl-X Ctrl-E` edit the command in `$EDITOR`, `Ctrl-X c` copy command line,
@@ -162,13 +217,15 @@ prompt. To switch: set `ZSH_THEME=""`, drop the `.p10k.zsh` source line and add
 - kubectl: `k`, `kg`, `kd`, `ka`, `kdel`, `kl` (logs `-f`), `klo` (logs, no follow), `ke`, `kcns`, ...
 - Entering a directory with `.venv` activates it; leaving deactivates.
 
-## tmux
+## zellij
 
-Prefix is `Ctrl-Space`. `|` / `-` split, `h j k l` resize, `m` zoom, `r` reload.
-Plugins: vim-tmux-navigator, themepack, resurrect + continuum,
-[floax](https://github.com/omerxx/tmux-floax) (`prefix p`) and
-[sessionx](https://github.com/omerxx/tmux-sessionx) (`prefix o`).
-`prefix I` installs new plugins, `prefix U` updates them.
+Starts in **locked** mode, so every key goes to the app (nvim, ...); `Ctrl g`
+unlocks. Then: `p` pane, `t` tab, `r` resize, `m` move, `s` scroll (`e` opens
+the scrollback in nvim), `o` session (`w` session manager, `d` detach).
+`Alt g` toggles floating panes.
+
+Sessions are resurrected after a restart, including what was on screen in each
+pane (`serialize_pane_viewport`). Selections are copied with `wl-copy`.
 
 ## Extras not covered by setup.sh
 
