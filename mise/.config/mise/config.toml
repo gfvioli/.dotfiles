@@ -45,6 +45,7 @@ dua = "latest"
 dust = "latest"
 "cargo:mprocs" = "latest" # NOT the `mprocs` shortname: that now installs upstream's successor `dekit` (different CLI)
 gitleaks = "latest"
+shellcheck = "latest"
 duckdb = "latest"
 
 # --- rust tooling (rust itself is managed by rustup) ---

@@ -76,6 +76,8 @@ cd "$DOTFILES"
 # shellcheck disable=SC2035 # package dirs never start with a dash
 stow --adopt */
 git checkout -- .
+# secret scan before every commit in this repo (.githooks/pre-commit, needs gitleaks from mise)
+git config core.hooksPath .githooks
 cd ~
 
 if [ -n "$email" ] || [ -n "$fullname" ]; then
@@ -129,10 +131,12 @@ set +u
 set -u
 
 # ---------------------------------------------------------------------------
-step "fzf-git, bat theme cache"
+step "fzf-git, bat theme cache, neovim plugins"
 # ---------------------------------------------------------------------------
 clone https://github.com/junegunn/fzf-git.sh.git ~/code/ext/fzf-git.sh
 bat cache --build
+# install nvim plugins at the versions in lazy-lock.json
+nvim --headless "+Lazy! restore" +qa || echo "WARNING: nvim plugin install failed, open nvim and run :Lazy restore"
 
 echo
 echo "Done! Log out and back in (or run 'exec zsh') to start using zsh."

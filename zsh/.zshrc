@@ -203,6 +203,9 @@ alias gwa="git worktree add"
 alias gwr="git worktree remove"
 alias gadd="git add"
 
+## Dotfiles tasks from anywhere: dot link | update | doctor | adopt <pkg> <path> | ...
+alias dot="just --justfile ~/.dotfiles/justfile --working-directory ~/.dotfiles"
+
 ## Obsidian vault: commit + pull --rebase + push (main-only), see ~/obsidian_vault/How This Vault Works.md
 alias vsync="$HOME/code/mine/agent-skills/skills/second-brain-notes/scripts/sync.sh"
 
