@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block commits that contain secrets (tokens, keys, passwords) in the staged changes.
+# Enabled per clone with: git config core.hooksPath .githooks   (setup.sh / `just hooks` do this)
+# False positive? Add the fingerprint to .gitleaksignore, or bypass once with `git commit --no-verify`.
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks not found (install it with 'mise install'); refusing to commit unscanned." >&2
+    echo "            bypass once with: git commit --no-verify" >&2
+    exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose --log-level warn
