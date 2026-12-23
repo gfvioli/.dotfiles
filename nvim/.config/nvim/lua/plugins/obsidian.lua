@@ -55,11 +55,6 @@ return {
 
     -- Keep custom properties and make sure area/project always exist
     frontmatter = {
-      -- Don't manage frontmatter for agent skills (SKILL.md must follow the Agent Skills spec)
-      -- (receives the vault-relative path, e.g. "skills/second-brain-notes/SKILL.md")
-      enabled = function(fname)
-        return not (fname and tostring(fname):match("^skills/"))
-      end,
       func = function(note)
         local out = require("obsidian.builtin").frontmatter(note)
         if out.area == nil then

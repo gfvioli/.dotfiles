@@ -204,7 +204,7 @@ alias gwr="git worktree remove"
 alias gadd="git add"
 
 ## Obsidian vault: commit + pull --rebase + push (main-only), see ~/obsidian_vault/How This Vault Works.md
-alias vsync="$HOME/obsidian_vault/skills/second-brain-notes/scripts/sync.sh"
+alias vsync="$HOME/code/mine/agent-skills/skills/second-brain-notes/scripts/sync.sh"
 
 ## Dirs
 alias ..="cd .."
