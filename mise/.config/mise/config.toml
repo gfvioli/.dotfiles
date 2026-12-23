@@ -1,4 +1,8 @@
 # Global tool list. `mise install` installs everything, `mise up` upgrades.
+#
+# Exact versions are pinned in mise.lock (+ locks/ for npm deps) next to this file,
+# so every machine installs the same versions. "latest" here only means "what
+# `mise up` / `mise lock -g --bump` moves to". After upgrading, commit the lock.
 # Most entries are prebuilt release binaries (aqua backend: checksummed downloads).
 # `cargo:` entries are crates without prebuilt releases in the mise registry; mise
 # uses cargo-binstall for those when available, so keep cargo-binstall installed.
