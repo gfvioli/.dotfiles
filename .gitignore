@@ -11,6 +11,10 @@ nushell/.config/nushell/plugin.msgpackz
 # lazygit runtime state
 lazygit/.config/lazygit/state.yml
 
+# ssh: only public, shareable files. Never keys.
+ssh/.ssh/*
+!ssh/.ssh/allowed_signers
+
 # generic backups / logs / python bytecode
 *.bak
 *.bak.*

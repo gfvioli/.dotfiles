@@ -61,16 +61,29 @@ sudo apt-get install -y \
     libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libncurses-dev \
     libffi-dev liblzma-dev libxml2-dev libxmlsec1-dev tk-dev llvm libclang-dev \
     libasound2-dev libpulse-dev libdbus-1-dev \
-    git stow zsh python3-venv pass btop wl-clipboard \
+    git stow zsh python3-venv pass btop wl-clipboard fontconfig \
     docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin podman \
     doppler
 sudo apt-get autoremove -y
+
+# ---------------------------------------------------------------------------
+step "Nerd Font (MesloLGS, used by wezterm)"
+# ---------------------------------------------------------------------------
+if [ -z "$(fc-list "MesloLGS Nerd Font Mono")" ]; then
+    mkdir -p ~/.local/share/fonts/Meslo
+    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.tar.xz |
+        tar -xJ -C ~/.local/share/fonts/Meslo
+    fc-cache -f ~/.local/share/fonts
+fi
 
 # ---------------------------------------------------------------------------
 step "dotfiles"
 # ---------------------------------------------------------------------------
 clone https://github.com/gfvioli/.dotfiles.git "$DOTFILES"
 cd "$DOTFILES"
+# ~/.ssh must exist as a real dir first, or stow would link the whole directory
+# (and later private keys) into the repo
+install -d -m 700 ~/.ssh
 # --adopt moves conflicting files (Ubuntu's default ~/.bashrc, ~/.profile, ...) into
 # the repo so stow can link them; `git checkout` then restores the repo's version.
 # shellcheck disable=SC2035 # package dirs never start with a dash

@@ -30,6 +30,12 @@ pending=$(stow -n -v */ 2>&1 | grep -E '^(LINK|UNLINK|MKDIR)|CONFLICT|existing t
 [ -z "$pending" ] && ok "every package is stowed" || fail "stow has pending work (run: just link):
 $pending"
 
+if [ -L "$HOME/.ssh" ]; then
+    fail "the ~/.ssh dir is a symlink (into the repo?): private keys would be committed. Make it a real dir."
+else
+    ok "the ~/.ssh dir is a real directory"
+fi
+
 echo "tools"
 missing=$(mise ls --missing 2>/dev/null | grep -v '^Tool ' || true)
 [ -z "$missing" ] && ok "all mise tools installed" || fail "mise tools missing:

@@ -2,16 +2,22 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# ~/.ssh must be a real directory: if it didn't exist, stow would link the whole
+# directory into the repo and new private keys would end up in the repo.
+ssh_dir := "install -d -m 700 ~/.ssh"
+
 # list recipes
 default:
     @just --list --unsorted
 
 # link every package into ~
 link:
+    {{ ssh_dir }}
     stow */
 
 # re-link everything (after adding/removing files inside a package)
 relink:
+    {{ ssh_dir }}
     stow -R */
 
 # unlink one package, e.g. `dot unlink nushell`
@@ -33,6 +39,7 @@ adopt package path:
 # pull, re-link, then upgrade tools and plugins; review and commit the lockfile changes
 update:
     git pull --rebase --autostash
+    {{ ssh_dir }}
     stow -R */
     mise upgrade
     uv tool upgrade --all
