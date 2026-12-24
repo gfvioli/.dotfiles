@@ -160,7 +160,8 @@ mise install            # install whatever is missing (at the locked versions)
   so an Ubuntu Python upgrade can't break them (it did, when they were plain uv
   tools). ruff, ty and typos are native binaries.
 - Not in mise: **rust** (rustup), **uv** (official installer, `uv self update`),
-  **julia** (juliaup), **go** (`/usr/local/go`), **countersign** (uv tool from git).
+  **julia** (juliaup), **go** (`/usr/local/go`), **countersign** (uv tool from git), **erys** (uv tool:
+  it pins `pyperclip==1.9.0`, which has no wheel, and mise can only lock wheels).
 
 ### Update PRs
 

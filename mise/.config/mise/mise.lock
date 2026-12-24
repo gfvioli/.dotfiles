@@ -351,11 +351,6 @@ backend = "pypi:debugpy"
 specifiers = ["latest"]
 uv = { path = "locks/pypi-debugpy/1.8.23", digest = "sha256:7b1a0cd1a3ce855d3ae4e42bb0fe5f99ea13e176c2bda5414c15ad88b281484f" }
 
-[[tools."pypi:erys"]]
-version = "0.2.10"
-backend = "pypi:erys"
-specifiers = ["latest"]
-
 [[tools."pypi:faker"]]
 version = "40.83.0"
 backend = "pypi:faker"

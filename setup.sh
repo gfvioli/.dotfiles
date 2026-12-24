@@ -125,6 +125,10 @@ fi
 if [ ! -x ~/.local/bin/uv ]; then
     curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 fi
+# erys is a uv tool, not a mise one: it pins pyperclip==1.9.0, which has no wheel, and
+# mise can't lock packages that need building (it warns on every install). Managed
+# python so a system python upgrade can't break it.
+~/.local/bin/uv tool install --managed-python erys
 
 # ---------------------------------------------------------------------------
 step "mise + every CLI tool (mise/.config/mise/config.toml)"
