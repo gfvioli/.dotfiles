@@ -51,17 +51,19 @@ appear under `$HOME`:
 │
 ├── justfile  setup.sh  README.md  LICENSE   not packages, never linked
 ├── .ci/       doctor.sh, test-setup.sh
+├── .docs/     dot.md
 ├── .githooks/ pre-commit (gitleaks)
 ├── .github/   CI workflow
 └── .stowrc    --dir=~/.dotfiles --target=~
 ```
 
 `stow */` treats **every visible directory** as a package, so anything that is not
-a package lives in a hidden directory (`.ci/`, `.githooks/`, `.github/`).
+a package lives in a hidden directory (`.ci/`, `.docs/`, `.githooks/`, `.github/`).
 
 ## Everyday commands: `dot`
 
-`dot` (an alias for `just` on `~/.dotfiles/justfile`) works from any directory:
+`dot` (an alias for `just` on `~/.dotfiles/justfile`) works from any directory.
+Full reference: **[.docs/dot.md](.docs/dot.md)**.
 
 ```bash
 dot                    # list recipes
@@ -73,6 +75,7 @@ dot update             # git pull, relink, mise upgrade, uv tools, nvim plugins,
 dot doctor             # read-only health check: links, tools, shells, git, nvim
 dot check              # shellcheck + syntax + gitleaks over the whole history
 dot test-setup         # run setup.sh on a fresh Ubuntu container (podman), like CI
+dot hooks              # enable the gitleaks pre-commit hook in this clone
 ```
 
 After `dot update`, review and commit what changed (`mise.lock`, `lazy-lock.json`,
