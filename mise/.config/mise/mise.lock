@@ -327,6 +327,83 @@ checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729055920"
 
+[[tools."pypi:aider-install"]]
+version = "0.2.0"
+backend = "pypi:aider-install"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-aider-install/0.2.0", digest = "sha256:b95f299f8a0932bafa846e539551122d8783f4d6a31e02ee10d2d817af90a2f6" }
+
+[[tools."pypi:black"]]
+version = "26.12.0"
+backend = "pypi:black"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-black/26.12.0", digest = "sha256:43096a1afe4d42c1b70cf9d128a19e5bec17923a8697322cde8e317e5209903b" }
+
+[[tools."pypi:cookiecutter"]]
+version = "2.7.1"
+backend = "pypi:cookiecutter"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-cookiecutter/2.7.1", digest = "sha256:44d1f77ded31f1a88607f649552a9a48ff8ff754eca19a2d4cd6d0dc72c4e821" }
+
+[[tools."pypi:debugpy"]]
+version = "1.8.23"
+backend = "pypi:debugpy"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-debugpy/1.8.23", digest = "sha256:7b1a0cd1a3ce855d3ae4e42bb0fe5f99ea13e176c2bda5414c15ad88b281484f" }
+
+[[tools."pypi:erys"]]
+version = "0.2.10"
+backend = "pypi:erys"
+specifiers = ["latest"]
+
+[[tools."pypi:faker"]]
+version = "40.83.0"
+backend = "pypi:faker"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-faker/40.83.0", digest = "sha256:3d791a7da72c996caab5843be9a2d5a3f50d0c405ab9003761c820c5b7d944a5" }
+
+[[tools."pypi:ipython"]]
+version = "9.19.1"
+backend = "pypi:ipython"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-ipython/9.19.1", digest = "sha256:f729a2f2a749e4ed0a2041a67a5023d3ca2f6a5c71b57671c01ae3c5a29528a8" }
+
+[[tools."pypi:mypy"]]
+version = "2.5.0"
+backend = "pypi:mypy"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-mypy/2.5.0", digest = "sha256:e464ff09a64e4249f03b96e0d990cdf9ab2ba0efca890cba0efe2313efd20a8d" }
+
+[[tools."pypi:pip-tools"]]
+version = "7.7.0"
+backend = "pypi:pip-tools"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pip-tools/7.7.0", digest = "sha256:54621281593f7636d66d492e5eaa5cd5a804df911604f6d5fb9f06fbda88eac7" }
+
+[[tools."pypi:pre-commit"]]
+version = "4.7.0"
+backend = "pypi:pre-commit"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pre-commit/4.7.0", digest = "sha256:dbf5464454c2c0a2b6c7c3a06d378cc4fbf3ef022071c2b9c32022a15e8270b6" }
+
+[[tools."pypi:pynvim"]]
+version = "0.6.0"
+backend = "pypi:pynvim"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pynvim/0.6.0", digest = "sha256:830e79a053acd10a66e2d900c3732ba4fb2cbff6eb75eaef7af0512e3bcfa981" }
+
+[[tools."pypi:pyright"]]
+version = "1.1.414"
+backend = "pypi:pyright"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pyright/1.1.414", digest = "sha256:4750eb131314c2d9a42c0ef7e2de0c4e1a4da4676e46a692b11478efc066820b" }
+
+[[tools."pypi:pytest"]]
+version = "9.2.0"
+backend = "pypi:pytest"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pytest/9.2.0", digest = "sha256:b391f83ce48729c5def7c372438023bcaaf55065eda8282e59d5ac67e4412b69" }
+
 [[tools.ripgrep]]
 version = "16.0.0"
 backend = "aqua:BurntSushi/ripgrep"
@@ -348,6 +425,17 @@ checksum = "sha256:a969c25b182ac84aa672518313b5f741091decf7d93d03a020bcfe517b9ff
 checksum_source = "mise-versions"
 url = "https://github.com/phiresky/ripgrep-all/releases/download/v0.10.10/ripgrep_all-v0.10.10-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/phiresky/ripgrep-all/releases/assets/314433319"
+
+[[tools.ruff]]
+version = "0.17.8"
+backend = "aqua:astral-sh/ruff"
+specifiers = ["latest"]
+
+[tools.ruff."platforms.linux-x64"]
+checksum = "sha256:eb8f0373b712c82e328f85665d1db98ca3442c7e3a7bf6ba64bc9cbaaf94d5d5"
+url = "https://github.com/astral-sh/ruff/releases/download/0.17.8/ruff-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881758"
+provenance = "github-attestations"
 
 [[tools.sccache]]
 version = "0.21.0"
@@ -417,6 +505,27 @@ checksum = "sha256:7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2
 url = "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-linux-x64.gz"
 url_api = "https://api.github.com/repos/tree-sitter/tree-sitter/releases/assets/877102331"
 provenance = "github-attestations"
+
+[[tools.ty]]
+version = "1.5.0"
+backend = "aqua:astral-sh/ty"
+specifiers = ["latest"]
+
+[tools.ty."platforms.linux-x64"]
+checksum = "sha256:de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95e2e"
+url = "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/895252428"
+provenance = "github-attestations"
+
+[[tools.typos]]
+version = "1.53.0"
+backend = "aqua:crate-ci/typos"
+specifiers = ["latest"]
+
+[tools.typos."platforms.linux-x64"]
+checksum = "sha256:e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681"
+url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/crate-ci/typos/releases/assets/815616265"
 
 [[tools.usage]]
 version = "7.1.5"

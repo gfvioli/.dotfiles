@@ -65,6 +65,25 @@ sccache = "latest"
 "cargo:speedtest-rs" = "latest"
 "github:jhspetersson/fselect" = "latest" # prebuilt; the crate needs a newer rustc
 
+# --- python tools (pypi: installs with uv on uv's own managed Python, so a
+#     system Python upgrade can't break them; ruff/ty/typos are native binaries) ---
+ruff = "latest"
+ty = "latest"
+typos = "latest"
+"pypi:black" = "latest"
+"pypi:mypy" = "latest"
+"pypi:pyright" = "latest"
+"pypi:pytest" = "latest"
+"pypi:pre-commit" = "latest"
+"pypi:pip-tools" = "latest"
+"pypi:ipython" = "latest"
+"pypi:debugpy" = "latest"  # nvim-dap python adapter
+"pypi:pynvim" = "latest"   # nvim python provider
+"pypi:cookiecutter" = "latest"
+"pypi:faker" = "latest"
+"pypi:erys" = "latest"
+"pypi:aider-install" = "latest"
+
 # --- kubernetes / infra ---
 kubectl = "latest"
 helm = "latest"
