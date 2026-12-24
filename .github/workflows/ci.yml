@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# a newer push to the same branch/PR (e.g. a refreshed `dot bump`) cancels the old run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: lint + secret scan
