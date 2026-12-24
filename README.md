@@ -15,7 +15,7 @@ git clone https://github.com/gfvioli/.dotfiles.git ~/.dotfiles
 `setup.sh` is safe to re-run. It:
 
 1. adds the docker / doppler / git apt repos and installs system packages
-   (build libs, zsh, stow, docker, podman, ...);
+   (build libs, zsh, stow, docker, podman, ...), plus the MesloLGS Nerd Font;
 2. stows every package (`stow --adopt */`, then `git checkout` so the repo's
    version wins over Ubuntu's default `.bashrc`/`.profile`);
 3. installs oh-my-zsh, powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting
@@ -28,8 +28,8 @@ git clone https://github.com/gfvioli/.dotfiles.git ~/.dotfiles
 
 With `-e`/`-f` it writes the git identity to `~/.gitconfig.local` (not tracked).
 
-Afterwards: log out and back in, and make sure the terminal uses a Nerd Font
-(wezterm is configured for *MesloLGS Nerd Font Mono*).
+Afterwards: log out and back in. Optionally `dot timer` for weekly tool-update
+PRs (needs `gh auth login` first).
 
 ## Layout
 
@@ -47,6 +47,8 @@ appear under `$HOME`:
 ├── wezterm/   .config/wezterm/wezterm.lua
 ├── starship/  .config/starship.toml     (not active yet, p10k is)
 ├── zellij/    .config/zellij/{config.kdl,themes/}
+├── ssh/       .ssh/allowed_signers       public signing key only (never private keys)
+├── systemd/   .config/systemd/user/dot-bump.{service,timer}
 ├── bat/ eza/ gitui/ irust/ lazygit/ nushell/ wiki-tui/ yazi/
 │
 ├── justfile  setup.sh  README.md  LICENSE   not packages, never linked
@@ -75,6 +77,8 @@ dot update             # git pull, relink, mise upgrade, uv tools, nvim plugins,
 dot doctor             # read-only health check: links, tools, shells, git, nvim
 dot check              # shellcheck + syntax + gitleaks over the whole history
 dot test-setup         # run setup.sh on a fresh Ubuntu container (podman), like CI
+dot bump               # open/refresh a PR that bumps mise.lock; CI tests it
+dot timer              # run `dot bump` weekly (systemd user timer)
 dot hooks              # enable the gitleaks pre-commit hook in this clone
 ```
 
@@ -151,8 +155,19 @@ mise install            # install whatever is missing (at the locked versions)
 - **rusty-man** is unmaintained and needs `CFLAGS=-std=gnu17` to build with
   GCC 15 (set via `install_env` in the config).
 - **fselect** comes from its GitHub release binaries (the crate needs a newer rustc).
+- **Python tools** (pyright, mypy, black, pytest, pre-commit, debugpy, pynvim, ...)
+  use the `pypi:` backend: mise installs them with uv on uv's own managed Python,
+  so an Ubuntu Python upgrade can't break them (it did, when they were plain uv
+  tools). ruff, ty and typos are native binaries.
 - Not in mise: **rust** (rustup), **uv** (official installer, `uv self update`),
-  **julia** (juliaup), **go** (`/usr/local/go`).
+  **julia** (juliaup), **go** (`/usr/local/go`), **countersign** (uv tool from git).
+
+### Update PRs
+
+`dot bump` (weekly via `dot timer`) opens a PR that bumps `mise.lock`; CI tests the
+new versions on a fresh container; merge it and `git pull && mise install`.
+GitHub can't schedule this itself: scheduled workflows only run on the default
+branch (`main`), and this setup lives on `ubuntu`.
 
 ## Secrets and CI
 

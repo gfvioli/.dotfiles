@@ -81,9 +81,10 @@ step "dotfiles"
 # ---------------------------------------------------------------------------
 clone https://github.com/gfvioli/.dotfiles.git "$DOTFILES"
 cd "$DOTFILES"
-# ~/.ssh must exist as a real dir first, or stow would link the whole directory
-# (and later private keys) into the repo
+# These must be real dirs before stowing, or stow would link the whole directory into
+# the repo: ~/.ssh (later private keys) and ~/.config/systemd/user (*.wants/ links)
 install -d -m 700 ~/.ssh
+mkdir -p ~/.config/systemd/user
 # --adopt moves conflicting files (Ubuntu's default ~/.bashrc, ~/.profile, ...) into
 # the repo so stow can link them; `git checkout` then restores the repo's version.
 # shellcheck disable=SC2035 # package dirs never start with a dash

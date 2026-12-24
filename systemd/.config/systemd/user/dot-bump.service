@@ -1,0 +1,9 @@
+[Unit]
+Description=Open/refresh a PR that bumps the dotfiles' mise.lock (dot bump)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# login shell: loads ~/.profile (PATH with mise shims, gh, just)
+ExecStart=/bin/bash -lc 'just --justfile "$HOME/.dotfiles/justfile" --working-directory "$HOME/.dotfiles" bump'

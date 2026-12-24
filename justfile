@@ -2,9 +2,10 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# ~/.ssh must be a real directory: if it didn't exist, stow would link the whole
-# directory into the repo and new private keys would end up in the repo.
-ssh_dir := "install -d -m 700 ~/.ssh"
+# Directories that must be real (not stow-folded symlinks into the repo): new private
+# keys go to ~/.ssh, and `systemctl --user enable` writes *.wants/ links into
+# ~/.config/systemd/user. If they didn't exist, stow would link the whole directory.
+real_dirs := "install -d -m 700 ~/.ssh && mkdir -p ~/.config/systemd/user"
 
 # list recipes
 default:
@@ -12,12 +13,12 @@ default:
 
 # link every package into ~
 link:
-    {{ ssh_dir }}
+    {{ real_dirs }}
     stow */
 
 # re-link everything (after adding/removing files inside a package)
 relink:
-    {{ ssh_dir }}
+    {{ real_dirs }}
     stow -R */
 
 # unlink one package, e.g. `dot unlink nushell`
@@ -39,7 +40,7 @@ adopt package path:
 # pull, re-link, then upgrade tools and plugins; review and commit the lockfile changes
 update:
     git pull --rebase --autostash
-    {{ ssh_dir }}
+    {{ real_dirs }}
     stow -R */
     mise upgrade
     uv tool upgrade --all
@@ -47,6 +48,41 @@ update:
     ya pkg upgrade
     bat cache --build >/dev/null
     @echo && git status --short
+
+# open (or refresh) a PR that bumps mise.lock to the newest versions; CI tests it
+bump:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Works in a throwaway worktree, so the live config (and installed tools) are untouched.
+    base=$(git branch --show-current)
+    branch=mise-bump
+    lock=mise/.config/mise/mise.lock
+    git fetch -q origin "$base"
+    wt=$(mktemp -d)
+    trap 'git worktree remove --force "$wt" 2>/dev/null || true; rm -rf "$wt"' EXIT
+    git worktree add -q -B "$branch" "$wt" "origin/$base"
+    export MISE_GLOBAL_CONFIG_FILE="$wt/mise/.config/mise/config.toml"
+    changes=$(mise lock --global --bump --platform linux-x64 --dry-run --json)
+    if [ "$(jq length <<<"$changes")" -eq 0 ]; then
+        echo "mise.lock is up to date, nothing to propose"
+        exit 0
+    fi
+    mise lock --global --bump --platform linux-x64 >/dev/null
+    table=$(jq -r '"| tool | from | to |\n|---|---|---|", (.[] | "| \(.name) | \(.old_versions | join(", ")) | \(.new_versions | join(", ")) |")' <<<"$changes")
+    cd "$wt"
+    git add -A mise
+    git commit -q -m "mise: bump $(jq length <<<"$changes") tool versions" -m "$table"
+    git push -q --force origin "$branch"
+    body="Bumps \`$lock\` (\`dot bump\`). CI runs setup.sh on a fresh container with these versions.
+    After merging: \`git pull && mise install\`.
+
+    $table"
+    if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -qx OPEN; then
+        gh pr edit "$branch" --body "$body" >/dev/null
+        echo "updated: $(gh pr view "$branch" --json url -q .url)"
+    else
+        gh pr create --base "$base" --head "$branch" --title "mise: bump tool versions" --body "$body"
+    fi
 
 # health check of the installed setup (read-only)
 doctor:
@@ -62,6 +98,12 @@ check:
 # run setup.sh on a fresh Ubuntu container (podman/docker), like CI. Tests HEAD.
 test-setup:
     .ci/test-setup.sh
+
+# enable the weekly `dot bump` timer (systemd user unit, Mondays ~10:00)
+timer:
+    systemctl --user daemon-reload
+    systemctl --user enable --now dot-bump.timer
+    systemctl --user list-timers dot-bump.timer
 
 # enable this repo's git hooks (gitleaks pre-commit)
 hooks:

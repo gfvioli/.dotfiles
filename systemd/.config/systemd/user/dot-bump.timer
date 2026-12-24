@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly `dot bump` (mise.lock update PR)
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00
+# run at next login/boot if the machine was off on Monday
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

@@ -15,6 +15,9 @@ lazygit/.config/lazygit/state.yml
 ssh/.ssh/*
 !ssh/.ssh/allowed_signers
 
+# systemd: enabling units writes *.wants/ links next to them
+systemd/.config/systemd/user/*.wants/
+
 # generic backups / logs / python bytecode
 *.bak
 *.bak.*
