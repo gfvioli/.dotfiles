@@ -67,7 +67,10 @@ bump:
         echo "mise.lock is up to date, nothing to propose"
         exit 0
     fi
-    mise lock --global --bump --platform linux-x64 >/dev/null
+    # only the tools that changed: bumping everything rewrites the exclude-newer
+    # timestamp in every pypi tool's uv.lock sidecar, for no real change
+    mapfile -t tools < <(jq -r '.[].name' <<<"$changes")
+    mise lock --global --bump --platform linux-x64 "${tools[@]}" >/dev/null
     table=$(jq -r '"| tool | from | to |\n|---|---|---|", (.[] | "| \(.name) | \(.old_versions | join(", ")) | \(.new_versions | join(", ")) |")' <<<"$changes")
     cd "$wt"
     git add -A mise
