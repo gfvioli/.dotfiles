@@ -57,6 +57,12 @@
 [tag]
 	sort = -version:refname
 
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
+
 # Machine-specific overrides (work email, signing key, ...). Not tracked.
 [include]
 	path = ~/.gitconfig.local
+	path = ~/.config/countersign/git/human.gitconfig

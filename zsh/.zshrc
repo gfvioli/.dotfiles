@@ -194,6 +194,31 @@ alias -g JQ='| jq'              # Piping output to jq
 alias -g L='| less'
 
 ## Git
+# Auto-scaffold brand-new repositories initialized under ~/code/mine/* using countersign.
+git() {
+  command git "$@"
+  local rc=$?
+  if (( rc == 0 )) && [[ "${1:-}" == "init" ]]; then
+    local arg target="" skip_next=0
+    for arg in "${@:2}"; do
+      if (( skip_next )); then skip_next=0; continue; fi
+      case "$arg" in
+        --bare|-h|--help) return $rc ;;
+        -b|--initial-branch|--template|--separate-git-dir|--object-format|--ref-format|-c)
+          skip_next=1 ;;
+        -*) ;;
+        *) [[ -z "$target" ]] && target="$arg" ;;
+      esac
+    done
+    target="${${target:-.}:A}"
+    if [[ "$target/" == "$HOME/code/mine/"?* && "$target" != "$HOME/code/mine/countersign" && -d "$target/.git" && -d "$HOME/code/mine/countersign/.git" ]]; then
+      command git -C "$HOME/code/mine/countersign" archive HEAD | tar -x -C "$target" --skip-old-files
+      [[ -x "$target/scripts/install-hooks.sh" ]] && (cd "$target" && ./scripts/install-hooks.sh)
+    fi
+  fi
+  return $rc
+}
+
 alias gp="git pull"
 alias gP="git push"
 alias gst="git status"
