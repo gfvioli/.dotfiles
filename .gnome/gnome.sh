@@ -38,6 +38,7 @@ keys=(
 # Keys inside those directories that are state, not settings.
 skip_keys=(
     last-version-name-installed # tilingshell bookkeeping
+    overridden-settings         # tilingshell: runtime backup of settings it overrode
 )
 # Extensions installed from extensions.gnome.org by `load`.
 extensions=(
