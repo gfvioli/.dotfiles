@@ -24,7 +24,9 @@ git clone https://github.com/gfvioli/.dotfiles.git ~/.dotfiles
    `mise/.config/mise/config.toml`**;
 5. installs fzf-git, builds bat's theme cache and installs the nvim plugins at
    the commits pinned in `lazy-lock.json`;
-6. enables the repo's gitleaks pre-commit hook.
+6. enables the repo's gitleaks pre-commit hook, adds you to the `docker` group
+   and, when run from a GNOME session, applies `.gnome/settings.ini` and installs
+   the Tiling Shell extension.
 
 With `-e`/`-f` it writes the git identity to `~/.gitconfig.local` (not tracked).
 
@@ -54,13 +56,14 @@ appear under `$HOME`:
 ├── justfile  setup.sh  README.md  LICENSE   not packages, never linked
 ├── .ci/       doctor.sh, test-setup.sh
 ├── .docs/     dot.md
+├── .gnome/    gnome.sh, settings.ini        GNOME settings (dconf) + extensions
 ├── .githooks/ pre-commit (gitleaks)
 ├── .github/   CI workflow
 └── .stowrc    --dir=~/.dotfiles --target=~
 ```
 
 `stow */` treats **every visible directory** as a package, so anything that is not
-a package lives in a hidden directory (`.ci/`, `.docs/`, `.githooks/`, `.github/`).
+a package lives in a hidden directory (`.ci/`, `.docs/`, `.gnome/`, `.githooks/`, `.github/`).
 
 ## Everyday commands: `dot`
 
@@ -79,6 +82,7 @@ dot check              # shellcheck + syntax + gitleaks over the whole history
 dot test-setup         # run setup.sh on a fresh Ubuntu container (podman), like CI
 dot bump               # open/refresh a PR that bumps mise.lock; CI tests it
 dot timer              # run `dot bump` weekly (systemd user timer)
+dot gnome save         # GNOME settings -> .gnome/settings.ini (also: load, diff)
 dot hooks              # enable the gitleaks pre-commit hook in this clone
 ```
 
@@ -169,6 +173,28 @@ mise install            # install whatever is missing (at the locked versions)
 new versions on a fresh container; merge it and `git pull && mise install`.
 GitHub can't schedule this itself: scheduled workflows only run on the default
 branch (`main`), and this setup lives on `ubuntu`.
+
+## GNOME
+
+`.gnome/settings.ini` holds a curated slice of dconf: dark Yaru theme and fonts,
+keyboard layout, wezterm as the default terminal, night light, wallpaper, dock
+favourites, enabled extensions, the keybindings freed up for tiling, and Tiling
+Shell's layouts and `Alt+hjkl` bindings. Window sizes, recent files and other app
+state are left out on purpose (the list is at the top of `.gnome/gnome.sh`).
+
+- `dot gnome save` after changing settings you want to keep, then commit.
+- `dot gnome load` applies the file (merge, never deletes) and installs missing
+  extensions from extensions.gnome.org; they're active after the next login.
+- `dot doctor` warns when the live settings drifted from the file.
+
+Forge is still listed in `enabled-extensions` but isn't installed: it has no
+release for GNOME 50 yet.
+
+## Docker
+
+`setup.sh` adds you to the `docker` group so `docker` works without `sudo`.
+Being in that group is root-equivalent (anyone in it can mount `/` into a
+container); rootless `podman` is installed too if you'd rather not.
 
 ## Secrets and CI
 

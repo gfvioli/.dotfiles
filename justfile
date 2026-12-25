@@ -37,7 +37,7 @@ adopt package path:
     stow "{{ package }}"
     echo "{{ path }} is now {{ package }}/$rel (linked). Review and commit."
 
-# pull, re-link, then upgrade tools and plugins; review and commit the lockfile changes
+# pull, re-link, then upgrade tools, nvim/yazi/zsh plugins; review and commit lockfile changes
 update:
     git pull --rebase --autostash
     {{ real_dirs }}
@@ -46,6 +46,10 @@ update:
     uv tool upgrade --all
     nvim --headless "+Lazy! sync" +qa
     ya pkg upgrade
+    ZSH=~/.oh-my-zsh zsh ~/.oh-my-zsh/tools/upgrade.sh >/dev/null
+    for d in ~/.oh-my-zsh/custom/themes/powerlevel10k ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting ~/code/ext/fzf-git.sh; do \
+        [ -d "$d" ] && git -C "$d" pull -q --ff-only || echo "WARNING: could not update $d"; \
+    done
     bat cache --build >/dev/null
     @echo && git status --short
 
@@ -87,13 +91,17 @@ bump:
         gh pr create --base "$base" --head "$branch" --title "mise: bump tool versions" --body "$body"
     fi
 
+# GNOME settings + extensions: `dot gnome save` (live -> .gnome/settings.ini), `load`, `diff`
+gnome action:
+    .gnome/gnome.sh {{ action }}
+
 # health check of the installed setup (read-only)
 doctor:
     .ci/doctor.sh
 
 # lint: shellcheck, shell syntax, secret scan of the whole history
 check:
-    shellcheck -x setup.sh shell/.profile .githooks/pre-commit .ci/*.sh
+    shellcheck -x setup.sh shell/.profile .githooks/pre-commit .ci/*.sh .gnome/gnome.sh
     bash -n bash/.bashrc
     zsh -n zsh/.zshrc zsh/.zshenv
     gitleaks git --redact --no-banner --log-level warn .

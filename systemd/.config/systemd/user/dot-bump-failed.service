@@ -1,0 +1,7 @@
+[Unit]
+Description=Notify that the weekly dot bump failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send --app-name=dotfiles --urgency=critical --icon=dialog-warning \
+    "dot bump failed" "No mise update PR this week. Details: journalctl --user -u dot-bump.service"

@@ -112,6 +112,11 @@ clone https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerleve
 clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
 clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
 me=$(id -un)
+# docker without sudo. Note: membership of the docker group is root-equivalent on
+# this machine (anyone in it can mount / into a container). Applies at next login.
+if getent group docker >/dev/null && [[ " $(id -nG "$me") " != *" docker "* ]]; then
+    sudo usermod -aG docker "$me"
+fi
 [ "$(getent passwd "$me" | cut -d: -f7)" = "$(command -v zsh)" ] || sudo chsh -s "$(command -v zsh)" "$me"
 
 # ---------------------------------------------------------------------------
@@ -167,6 +172,12 @@ if [ "$lock_was_clean" = yes ]; then
     git -C "$DOTFILES" checkout -- "$lazylock"
 fi
 nvim --headless "+Lazy! restore" +qa || echo "WARNING: nvim plugin restore failed, open nvim and run :Lazy restore"
+
+# ---------------------------------------------------------------------------
+step "GNOME settings and extensions (.gnome/settings.ini)"
+# ---------------------------------------------------------------------------
+# skips itself when not run from a desktop session
+"$DOTFILES/.gnome/gnome.sh" load || echo "WARNING: could not apply GNOME settings"
 
 echo
 echo "Done! Log out and back in (or run 'exec zsh') to start using zsh."

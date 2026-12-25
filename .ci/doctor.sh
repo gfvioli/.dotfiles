@@ -65,6 +65,22 @@ out=$(in_tty 'bash -i -c "echo __READY__"')
 [ "$out" = "__READY__" ] && ok "bash starts cleanly" || fail "bash startup printed:
 $out"
 
+if command -v docker >/dev/null; then
+    if [[ " $(id -nG) " == *" docker "* ]]; then
+        ok "in the docker group (docker without sudo)"
+    else
+        warn "not in the docker group: sudo usermod -aG docker \$USER, then log in again"
+    fi
+fi
+
+if command -v dconf >/dev/null && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    if "$DOTFILES/.gnome/gnome.sh" diff >/dev/null 2>&1; then
+        ok "GNOME settings match .gnome/settings.ini"
+    else
+        warn "GNOME settings changed since the last save (dot gnome diff; dot gnome save to keep them)"
+    fi
+fi
+
 echo "git"
 git config --list >/dev/null 2>&1 && ok "git config parses" || fail "git config does not parse"
 [ "$(git config --get core.hooksPath)" = ".githooks" ] && ok "pre-commit hook enabled" || warn "hooks not enabled (run: just hooks)"

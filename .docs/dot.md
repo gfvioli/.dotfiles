@@ -20,6 +20,7 @@ Inside `~/.dotfiles` plain `just <recipe>` does the same. The recipes live in
 | [`dot update`](#dot-update) | pull + upgrade tools and plugins | `~`, repo, installed tools |
 | [`dot bump`](#dot-bump) | open/refresh a PR that bumps `mise.lock` | GitHub (branch + PR) |
 | [`dot timer`](#dot-timer) | run `dot bump` weekly | systemd user timer |
+| [`dot gnome <save\|load\|diff>`](#dot-gnome-saveloaddiff) | GNOME settings + extensions | dconf / repo |
 | [`dot doctor`](#dot-doctor) | health check | no |
 | [`dot check`](#dot-check) | lint + secret scan | no |
 | [`dot test-setup`](#dot-test-setup) | `setup.sh` on a fresh container | no (container only) |
@@ -79,8 +80,10 @@ The "keep everything current" routine:
 4. `uv tool upgrade --all`
 5. `nvim --headless "+Lazy! sync"`: updates nvim plugins and `lazy-lock.json`
 6. `ya pkg upgrade`: yazi plugins (`package.toml`)
-7. `bat cache --build` (themes)
-8. `git status`: shows what changed
+7. oh-my-zsh (its own upgrade script), powerlevel10k, zsh-autosuggestions,
+   zsh-syntax-highlighting and fzf-git (`git pull --ff-only`; a missing one only warns)
+8. `bat cache --build` (themes)
+9. `git status`: shows what changed
 
 Then review and commit the lockfiles (`mise.lock`, `lazy-lock.json`,
 `package.toml`). If an upgrade breaks something, `git checkout` the old lockfile
@@ -110,10 +113,27 @@ desktop is enough).
 ## `dot timer`
 
 Enables `dot-bump.timer` (from the `systemd` package): `dot bump` every Monday
-around 10:00, or at the next login if the machine was off. Check it with
+around 10:00, or at the next login if the machine was off. If a run fails you get
+a desktop notification (`dot-bump-failed.service`), so it can't silently stop. Check it with
 `systemctl --user list-timers dot-bump.timer`, read the last run with
 `journalctl --user -u dot-bump.service`, turn it off with
 `systemctl --user disable --now dot-bump.timer`.
+
+## `dot gnome <save|load|diff>`
+
+Runs [`.gnome/gnome.sh`](../.gnome/gnome.sh) for the GNOME settings in
+`.gnome/settings.ini`:
+
+- `save`: writes the curated dconf paths and keys (listed at the top of the
+  script) to the file, sorted so diffs are readable. Review and commit.
+- `load`: installs missing extensions from extensions.gnome.org for the running
+  GNOME version, then `dconf load`s the file. It merges: settings not in the file
+  are left alone. New extensions are active after the next login.
+- `diff`: live settings vs the file.
+
+All three do nothing outside a desktop session (no `dconf` / D-Bus), e.g. in CI.
+To track another setting, add its dconf path to the script and `dot gnome save`;
+`dconf watch /` shows which keys change while you click around in Settings.
 
 ## `dot doctor`
 
@@ -124,6 +144,8 @@ Runs [`.ci/doctor.sh`](../.ci/doctor.sh), a read-only health check:
 - **tools:** nothing missing from mise; core tools on `PATH`; no broken uv tool
   environments (they break when the system Python is upgraded; the fix is printed)
 - **shells:** zsh and bash start without printing anything; zsh startup time
+- **docker / GNOME:** in the `docker` group; live GNOME settings match
+  `.gnome/settings.ini` (WARN otherwise)
 - **git:** config parses, pre-commit hook enabled, `user.email` set
 - **neovim:** config loads without errors; Python and Node providers work
 

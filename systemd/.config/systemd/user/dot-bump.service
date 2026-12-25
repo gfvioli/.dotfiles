@@ -2,6 +2,8 @@
 Description=Open/refresh a PR that bumps the dotfiles' mise.lock (dot bump)
 Wants=network-online.target
 After=network-online.target
+# desktop notification if it fails (otherwise you'd just stop getting PRs)
+OnFailure=dot-bump-failed.service
 
 [Service]
 Type=oneshot
