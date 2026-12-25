@@ -187,8 +187,7 @@ state are left out on purpose (the list is at the top of `.gnome/gnome.sh`).
   extensions from extensions.gnome.org; they're active after the next login.
 - `dot doctor` warns when the live settings drifted from the file.
 
-Forge is still listed in `enabled-extensions` but isn't installed: it has no
-release for GNOME 50 yet.
+Forge (the previous tiling extension) was dropped: it has no release for GNOME 50.
 
 ## Docker
 
