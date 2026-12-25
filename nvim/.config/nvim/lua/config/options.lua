@@ -59,3 +59,8 @@ local node_host = mise_data .. "/installs/npm-neovim/latest/node_modules/neovim/
 if vim.uv.fs_stat(node_host) then
   vim.g.node_host_prog = node_host
 end
+
+-- Python LSP for LazyVim's python extra: pyrefly by default. Compare others without
+-- editing config: NVIM_PYTHON_LSP=pyright nvim (or =ty).
+-- The servers come from mise, not mason (lua/plugins/python.lua).
+vim.g.lazyvim_python_lsp = vim.env.NVIM_PYTHON_LSP or "pyrefly"

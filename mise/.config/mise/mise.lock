@@ -387,6 +387,12 @@ backend = "pypi:pynvim"
 specifiers = ["latest"]
 uv = { path = "locks/pypi-pynvim/0.6.0", digest = "sha256:830e79a053acd10a66e2d900c3732ba4fb2cbff6eb75eaef7af0512e3bcfa981" }
 
+[[tools."pypi:pyrefly"]]
+version = "1.5.3"
+backend = "pypi:pyrefly"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pyrefly/1.5.3", digest = "sha256:cb10e6996aad14f1ebfe6ab1410bcc89d197914469fdc8200ff4dca9b8cdad7c" }
+
 [[tools."pypi:pyright"]]
 version = "1.1.414"
 backend = "pypi:pyright"

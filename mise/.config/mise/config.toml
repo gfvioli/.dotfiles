@@ -73,6 +73,7 @@ typos = "latest"
 "pypi:black" = "latest"
 "pypi:mypy" = "latest"
 "pypi:pyright" = "latest"
+"pypi:pyrefly" = "latest" # Meta's type checker / LSP, nvim default (see options.lua)
 "pypi:pytest" = "latest"
 "pypi:pre-commit" = "latest"
 "pypi:pip-tools" = "latest"
